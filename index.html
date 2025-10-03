@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Easy Copy System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Megrim&display=swap" rel="stylesheet">
+  <style>
+    body{
+      background: linear-gradient(135deg, #e0f7fa, #f1f8e9);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      cursor: auto;
+    }
+    h1.page-title{
+      text-align:center;
+      margin:40px 0 20px 0;
+      font-weight:700;
+      color:#0b63d1;
+      font-family: 'Megrim', cursive;
+      font-size:5rem;
+    }
+    .header-card{
+      width:90%;
+      max-width:800px;
+      margin:0 auto 40px auto;
+      border:none;
+      border-radius:12px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.08);
+      transition:transform .2s, box-shadow .2s;
+      position:relative;
+    }
+    .header-card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,0.15);}
+    .card-body{padding:20px;display:flex;flex-direction:column;align-items:center;width:100%}
+    .label-input{width:100%;text-align:center;font-size:1.4rem;font-weight:700;margin-bottom:15px;padding:5px 10px;border-radius:8px;background: linear-gradient(90deg, #ffecb3, #fff59d);transition: background 0.3s, transform 0.2s}
+    .label-input:focus{outline:none;background: linear-gradient(90deg, #ffe082, #ffd54f);transform: scale(1.05)}
+    .row-flex{display:flex;align-items:center;gap:0; width:100%}
+    input[type="text"]{flex:1 1 auto;width:100%;padding:10px 15px;border:1px solid #ccc;border-radius:6px 0 0 6px;font-size:0.95rem;min-height:50px}
+    .btn-copy{flex:0 0 60px;border-radius:0 6px 6px 0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;height:50px;padding:0}
+    .btn-delete{position:absolute;top:8px;right:8px;background:crimson;border:none;color:white;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .btn-delete:hover{background:darkred}
+    .notice{width:100%;text-align:center;margin-top:8px;font-size:0.9rem;color:green;visibility:hidden}
+    .add-btn{position:fixed;top:20px;right:20px;width:60px;height:60px;border-radius:50%;font-size:1.8rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,0.2);z-index:1000;background:#28a745;color:#fff;}
+    footer{background:#0b63d1;color:#fff;text-align:center;padding:15px;margin-top:auto;font-size:0.9rem;box-shadow:0 -2px 6px rgba(0,0,0,0.1)}
+  </style>
+</head>
+<body>
+  <h1 class="page-title">Easy Copy System</h1>
+
+  <!-- Header Card matching Input 1 design -->
+  <div class="header-card card">
+    <div class="card-body">
+      <h1 contentEditable class="label-input">Enter Project Name </h1>
+     <!--  <div class="row-flex">-->
+      <!--  <input type="text" placeholder="Enter Data" class="form-control"> -->
+     <!--    <button class="btn btn-primary btn-copy"><i class="fas fa-copy"></i></button> -->
+    <!--   </div> -->
+    <!--   <div class="notice">Copied ✔</div> -->
+    </div>
+  </div>
+
+  <div class="container">
+    <button id="addCardBtn" class="btn btn-success add-btn"><i class="fas fa-plus"></i></button>
+    <div class="row row-cols-1 row-cols-md-3 g-3" id="inputs"></div>
+  </div>
+
+  <footer>© 2025 — Created by Chat-GPT & Towfiq 🧑‍💻</footer>
+
+  <script>
+    const container = document.getElementById('inputs');
+    const addCardBtn = document.getElementById('addCardBtn');
+    let cardCount = 0;
+
+    function loadData(){
+      const saved = localStorage.getItem('cardsData');
+      return saved ? JSON.parse(saved) : [];
+    }
+
+    function saveData(){
+      const data = [];
+      document.querySelectorAll('#inputs .card').forEach(card => {
+        const label = card.querySelector('.label-input').textContent;
+        const value = card.querySelector('input').value;
+        data.push({label, value});
+      });
+      localStorage.setItem('cardsData', JSON.stringify(data));
+    }
+
+    function makeCard(index,labelText=`Input ${index}`,inputVal=''){ 
+      const col = document.createElement('div'); col.className='col';
+      const card = document.createElement('div'); card.className='card';
+      const deleteBtn=document.createElement('button'); deleteBtn.className='btn-delete'; deleteBtn.innerHTML='<i class="fas fa-times"></i>';
+      deleteBtn.addEventListener('click',()=>{ card.parentElement.remove(); saveData(); });
+      const body=document.createElement('div'); body.className='card-body';
+      const labelInput=document.createElement('h1'); labelInput.contentEditable=true; labelInput.className='label-input'; labelInput.textContent=labelText;
+      labelInput.addEventListener('input',saveData);
+      const inputRow=document.createElement('div'); inputRow.className='row-flex';
+      const input=document.createElement('input'); input.type='text'; input.placeholder='Enter Data'; input.className='form-control'; input.id=`input${index}`; input.value=inputVal; input.addEventListener('input',saveData);
+      const btn=document.createElement('button'); btn.className='btn btn-primary btn-copy'; btn.innerHTML='<i class="fas fa-copy"></i>';
+      const notice=document.createElement('div'); notice.className='notice'; notice.textContent='Copied ✔';
+      btn.addEventListener('click',async()=>{ const text=input.value.trim(); if(!text){ notice.textContent='Empty'; notice.style.color='crimson'; notice.style.visibility='visible'; setTimeout(()=>{notice.style.visibility='hidden'; notice.style.color='green'},1200); return;} try{await navigator.clipboard.writeText(text); notice.textContent='Copied ✔'; notice.style.color='green'; notice.style.visibility='visible'; setTimeout(()=>notice.style.visibility='hidden',1200);}catch(e){notice.textContent='Failed'; notice.style.color='crimson'; notice.style.visibility='visible';}});
+      inputRow.appendChild(input); inputRow.appendChild(btn);
+      body.appendChild(labelInput); body.appendChild(inputRow); body.appendChild(notice);
+      card.appendChild(deleteBtn); card.appendChild(body); col.appendChild(card); return col;
+    }
+
+    function addCard(label='',value=''){ cardCount++; container.appendChild(makeCard(cardCount,label||`Input ${cardCount}`,value)); saveData(); }
+
+    const savedCards=loadData();
+    if(savedCards.length){ savedCards.forEach(c=> addCard(c.label,c.value));} else {for(let i=1;i<=3;i++){ addCard();}}
+    addCardBtn.addEventListener('click',()=> addCard());
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+</body>
+</html>
